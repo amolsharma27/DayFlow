@@ -6,9 +6,9 @@ from datetime import datetime
 import json
 import os
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder='../templates', static_folder='../static')
 app.config['SECRET_KEY'] = 'dayflow-super-secret-key-123'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///dayflow.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:////tmp/dayflow.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
@@ -16,6 +16,14 @@ db.init_app(app)
 login_manager = LoginManager()
 login_manager.login_view = 'login'
 login_manager.init_app(app)
+
+@app.before_request
+def create_tables():
+    # Only create if they don't exist yet in the session
+    # In Vercel, this runs in the serverless instance
+    if not os.path.exists('/tmp/dayflow.db'):
+        with app.app_context():
+            db.create_all()
 
 @login_manager.user_loader
 def load_user(user_id):
