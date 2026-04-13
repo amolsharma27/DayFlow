@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign up - DayFlow{% endblock %}
+
+{% block content %}
+<section class="auth-page">
+  <div class="auth-card">
+    <h2>Start your day better</h2>
+    <p class="subtitle">Create an account to start using DayFlow.</p>
+    
+    <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+      <input type="text" name="name" placeholder="First name" required class="auth-input">
+      <input type="email" name="email" placeholder="Email address" required class="auth-input">
+      <input type="password" name="password" placeholder="Password" required class="auth-input">
+      <button type="submit" class="auth-submit">Create account</button>
+    </form>
+    
+    <div class="auth-footer">
+      <p>Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}My Diary - DayFlow{% endblock %}
+
+{% block content %}
+<section class="diary-page">
+  <div class="container" style="max-width: 800px;">
+    
+    <div style="margin-bottom: 40px;">
+      <h1 style="font-size:36px; margin-bottom:10px;">Personal Diary.</h1>
+      <p style="color:var(--muted); font-size:16px;">A private space for your eyes only. Jot down the best (and worst) parts of your day securely.</p>
+    </div>
+
+    <!-- Compose Box -->
+    <div class="diary-compose">
+      <form method="POST" action="{{ url_for('diary') }}">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+          <span style="font-size:24px;">📓</span>
+          <h3 style="font-size:18px; font-weight:500;">New Entry</h3>
+          <span class="anon-badge" style="margin-left:auto; background:var(--cream); color:var(--muted); border:1px solid var(--border);">🔒 Private</span>
+        </div>
+        <textarea name="text" class="compose-textarea" placeholder="How was your day? What are you grateful for?" required rows="4" style="margin-bottom:16px;"></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn-primary" style="padding:10px 24px;">Save Securely</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Diary Feed -->
+    <div class="diary-feed" style="margin-top: 48px;">
+      <h3 style="font-size:20px; font-weight:500; margin-bottom:24px;">Past Entries</h3>
+      
+      {% if entries %}
+        {% for entry in entries %}
+        <div class="diary-entry">
+          <div class="diary-date">
+            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--sage);"></span>
+            {{ entry.date_str }}
+          </div>
+          <div class="diary-content">{{ entry.text }}</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="thoughts-empty" style="border: 2px dashed rgba(26,26,23,0.1); border-radius: 16px; background: transparent;">
+          <div class="thoughts-empty-icon" style="filter:grayscale(1); opacity:0.5;">📖</div>
+          <p>Your diary is empty. Start writing to see your entries here.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
