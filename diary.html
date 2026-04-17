@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Diary - DayFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <div class="logo-waves"></div>
+    </div>
+    <span class="logo-text">DayFlow</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html#thoughts">Community</a></li>
+    <li><a href="dashboard.html">Dashboard</a></li>
+    <li><a href="#" onclick="Auth.logout()">Log out</a></li>
+  </ul>
+</nav>
+
+<section class="diary-page" style="min-height:100vh; padding-top:120px; padding-bottom:80px;">
+  <div class="container" style="max-width: 800px;">
+    
+    <div style="margin-bottom: 40px;">
+      <h1 style="font-size:36px; margin-bottom:10px;">Personal Diary.</h1>
+      <p style="color:var(--muted); font-size:16px;">A private space for your eyes only. Jot down the best (and worst) parts of your day securely.</p>
+    </div>
+
+    <!-- Compose Box -->
+    <div class="diary-compose">
+      <form onsubmit="saveEntry(event)">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+          <span style="font-size:24px;">📓</span>
+          <h3 style="font-size:18px; font-weight:500;">New Entry</h3>
+          <span class="anon-badge" style="margin-left:auto; background:var(--cream); color:var(--muted); border:1px solid var(--border);">🔒 Private</span>
+        </div>
+        <textarea id="diaryText" class="compose-textarea" placeholder="How was your day? What are you grateful for?" required rows="4" style="margin-bottom:16px;"></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn-primary" style="padding:10px 24px;">Save Securely</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Diary Feed -->
+    <div class="diary-feed" style="margin-top: 48px;">
+      <h3 style="font-size:20px; font-weight:500; margin-bottom:24px;">Past Entries</h3>
+      <div id="diaryEntriesList">
+          <!-- Dynamic -->
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<script src="auth.js"></script>
+<script>
+Auth.requireAuth();
+
+const userData = Auth.getUserData();
+
+function renderEntries() {
+    const list = document.getElementById('diaryEntriesList');
+    const entries = userData.diary || [];
+    
+    if (entries.length === 0) {
+        list.innerHTML = `
+        <div class="thoughts-empty" style="border: 2px dashed rgba(26,26,23,0.1); border-radius: 16px; background: transparent;">
+          <div class="thoughts-empty-icon" style="filter:grayscale(1); opacity:0.5;">📖</div>
+          <p>Your diary is empty. Start writing to see your entries here.</p>
+        </div>`;
+        return;
+    }
+
+    list.innerHTML = entries.map((entry, index) => `
+        <div class="diary-entry">
+          <div class="diary-date">
+            <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--sage);"></span>
+            ${formatDate(entry.timestamp)}
+          </div>
+          <div class="diary-content">${escapeHtml(entry.text)}</div>
+        </div>
+    `).join('');
+}
+
+function saveEntry(e) {
+    e.preventDefault();
+    const text = document.getElementById('diaryText').value.trim();
+    if (!text) return;
+
+    userData.diary = userData.diary || [];
+    userData.diary.unshift({ text, timestamp: new Date().toISOString() });
+    Auth.updateUserData(userData);
+    
+    document.getElementById('diaryText').value = '';
+    renderEntries();
+}
+
+function formatDate(isoStr) {
+    const d = new Date(isoStr);
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const h = d.getHours() % 12 || 12;
+    const m = d.getMinutes().toString().padStart(2, '0');
+    const ampm = d.getHours() >= 12 ? 'PM' : 'AM';
+    return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} - ${h}:${m} ${ampm}`;
+}
+
+function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+renderEntries();
+</script>
+</body>
+</html>

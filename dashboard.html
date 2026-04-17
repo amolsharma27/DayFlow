@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - DayFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <div class="logo-waves"></div>
+    </div>
+    <span class="logo-text">DayFlow</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="index.html#thoughts">Community</a></li>
+    <li><a href="diary.html">My Diary</a></li>
+    <li><a href="#" onclick="Auth.logout()">Log out</a></li>
+  </ul>
+</nav>
+
+<section id="dashboard" style="min-height:100vh; padding-top:120px; padding-bottom:80px;">
+  <div class="container">
+    <div style="display:grid; grid-template-columns: 1fr 340px; gap:40px; align-items:start;">
+      
+      <!-- Main Content -->
+      <div>
+        <h1 style="font-size:36px; margin-bottom:6px;">Good day, <em id="userNameLine" style="color:var(--terra); font-style:normal;">User</em> 👋</h1>
+        <p style="color:var(--muted); margin-bottom:32px;">Here's your focus for today.</p>
+        
+        <div class="app-mockup" style="margin-bottom:32px;">
+          <h3 style="font-family:var(--font-display); font-size:20px; font-weight:500; margin-bottom:20px;">Today's Tasks</h3>
+          
+          <div class="mockup-progress-label">
+            <span>Progress</span>
+            <span id="progressText">0/0 tasks</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%; animation:none; transition: width 0.3s ease;"></div>
+          </div>
+          
+          <ul class="task-list" id="dashboardTaskList">
+            <!-- Dynamic -->
+          </ul>
+          
+          <div style="margin-top:20px; display:flex; gap:10px; border-top:1px solid var(--cream-dark); padding-top:16px;">
+            <input type="text" id="newTaskTitle" placeholder="Add a new task..." class="compose-textarea" style="min-height:unset; padding:8px 12px; font-size:14px; flex:1;" onkeydown="if(event.key === 'Enter') addTask()">
+            <select id="newTaskCategory" class="compose-textarea" style="min-height:unset; padding:8px 12px; font-size:14px; width:auto; border-radius:10px;">
+              <option value="work">Work</option>
+              <option value="life">Life</option>
+              <option value="focus">Focus</option>
+            </select>
+            <button onclick="addTask()" class="btn-primary" style="padding:8px 16px; font-size:13px;">Add</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Sidebar -->
+      <div>
+        <div class="app-mockup" style="background:var(--sage); color:white; margin-bottom:24px;">
+          <h3 style="font-family:var(--font-display); font-size:18px; font-weight:500; margin-bottom:12px; color:white;">Focus Mode</h3>
+          <p style="font-size:13px; color:rgba(255,255,255,0.8); margin-bottom:16px;">Lock in for 25 minutes stringently.</p>
+          <div style="font-size:42px; font-family:var(--font-body); font-weight:300; text-align:center; margin-bottom:20px;" id="focusTimer">25:00</div>
+          <button class="btn-white" onclick="startFocusTimer()" style="width:100%; justify-content:center; font-size:14px;" id="focusBtn">Start Focus Session</button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+<script src="auth.js"></script>
+<script>
+Auth.requireAuth();
+
+const userData = Auth.getUserData();
+document.getElementById('userNameLine').textContent = userData.name;
+
+function renderTasks() {
+    const list = document.getElementById('dashboardTaskList');
+    const tasks = userData.tasks || [];
+    
+    if (tasks.length === 0) {
+        list.innerHTML = '<li class="task-item" style="color:var(--muted-light); justify-content:center; padding:20px 0; border:none; font-style:italic;">No tasks set. Add your first focus below.</li>';
+        document.getElementById('progressText').textContent = '0/0 tasks';
+        document.getElementById('progressBar').style.width = '0%';
+        return;
+    }
+
+    const doneCount = tasks.filter(t => t.completed).length;
+    const totalCount = tasks.length;
+    const progress = (doneCount / totalCount) * 100;
+
+    document.getElementById('progressText').textContent = `${doneCount}/${totalCount} tasks`;
+    document.getElementById('progressBar').style.width = `${progress}%`;
+
+    list.innerHTML = tasks.map((task, index) => `
+        <li class="task-item" style="cursor:pointer;" onclick="toggleTask(${index})">
+          <div class="task-check ${task.completed ? 'done' : ''}"></div>
+          <span class="task-text ${task.completed ? 'done' : ''}">${task.title}</span>
+          <span class="task-tag tag-${task.category}">${task.category.charAt(0).toUpperCase() + task.category.slice(1)}</span>
+          <button onclick="deleteTask(event, ${index})" style="background:none; border:none; color:var(--muted-light); cursor:pointer; font-size:10px; margin-left:10px;">✕</button>
+        </li>
+    `).join('');
+}
+
+function addTask() {
+    const title = document.getElementById('newTaskTitle').value.trim();
+    const category = document.getElementById('newTaskCategory').value;
+    if (!title) return;
+
+    userData.tasks = userData.tasks || [];
+    userData.tasks.push({ title, category, completed: false });
+    Auth.updateUserData(userData);
+    
+    document.getElementById('newTaskTitle').value = '';
+    renderTasks();
+}
+
+function toggleTask(index) {
+    userData.tasks[index].completed = !userData.tasks[index].completed;
+    Auth.updateUserData(userData);
+    renderTasks();
+}
+
+function deleteTask(e, index) {
+    e.stopPropagation();
+    userData.tasks.splice(index, 1);
+    Auth.updateUserData(userData);
+    renderTasks();
+}
+
+renderTasks();
+
+// Timer Logic
+let focusInterval;
+let timeLeft = 25 * 60;
+function startFocusTimer() {
+  if(focusInterval) return;
+  document.getElementById('focusBtn').innerText = 'Focusing...';
+  focusInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    document.getElementById('focusTimer').innerText = `${m}:${s < 10 ? '0':''}${s}`;
+    if (timeLeft <= 0) {
+      clearInterval(focusInterval);
+      document.getElementById('focusBtn').innerText = 'Session Complete!';
+    }
+  }, 1000);
+}
+</script>
+</body>
+</html>

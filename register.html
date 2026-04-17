@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign up - DayFlow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav id="navbar">
+  <a href="index.html" class="logo">
+    <div class="logo-icon">
+      <div class="logo-waves"></div>
+    </div>
+    <span class="logo-text">DayFlow</span>
+  </a>
+</nav>
+
+<section class="auth-page">
+  <div class="auth-card">
+    <h2>Start your day better</h2>
+    <p class="subtitle">Create an account to start using DayFlow.</p>
+    
+    <div id="errorMessage" style="color:var(--terra); font-size:13px; margin-bottom:12px; text-align:center;"></div>
+
+    <form onsubmit="handleRegister(event)" class="auth-form">
+      <input type="text" id="name" placeholder="First name" required class="auth-input">
+      <input type="email" id="email" placeholder="Email address" required class="auth-input">
+      <input type="password" id="password" placeholder="Password" required class="auth-input">
+      <button type="submit" class="auth-submit">Create account</button>
+    </form>
+    
+    <div class="auth-footer">
+      <p>Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </div>
+</section>
+
+<script src="auth.js"></script>
+<script>
+function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const result = Auth.register(name, email, password);
+    if (result.success) {
+        window.location.href = 'dashboard.html';
+    } else {
+        document.getElementById('errorMessage').textContent = result.message;
+    }
+}
+</script>
+</body>
+</html>
